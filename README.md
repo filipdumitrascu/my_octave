@@ -1,48 +1,58 @@
-# My Octave
+# my_octave
 
-The project aims to implement an octave application simulator. Thus, it
-dynamically allocates an array with matrices and performs operations on them effectively from a mathematical point of view.  
+A command-line matrix calculator in C, inspired by GNU Octave. It keeps a dynamically
+allocated list of matrices and runs operations on them, with all arithmetic done modulo 10007.
+Memory is managed by hand and the program runs leak-free under Valgrind.
 
-#### Contributor: Dumitrascu Filip-Teodor
+## Build and run
 
-## Content
-1. [Simulator interaction](#simulator-interaction)
-2. [Operations](#operations)
+```bash
+make build
+./my_octave < input.txt
+```
 
+## Commands
 
-## Simulator interaction
-Since the program does not have a graphical user interface, it uses the command
-line interface (CLI) to read the uppercase letters that define the operation to
-be performed on a particular matrix in the "array". It also changes the number
-of "rows" and "columns" stored in separate arrays for the matrix.
+| Command | Arguments | Effect |
+|---|---|---|
+| `L` | `m n` + elements | load an `m x n` matrix at the end of the list |
+| `D` | `i` | print the dimensions of matrix `i` |
+| `P` | `i` | print matrix `i` |
+| `C` | `i` + row and column indices | crop matrix `i` to the selected rows and columns |
+| `M` | `i j` | multiply matrices `i` and `j` and append the result |
+| `O` | - | sort all matrices by the sum of their elements |
+| `T` | `i` | transpose matrix `i` in place |
+| `R` | `i p` | raise matrix `i` to the power `p` in O(log p) multiplications |
+| `F` | `i` | free matrix `i` and remove it from the list |
+| `Q` | - | free all memory and exit |
 
-## Operations 
-Thus we consider the following:
+## Example
 
-- for the letter "L" increase the size of the array with matrices by 1
-allocating space for the array and reads it.
+Input:
+```
+L
+2 2
+1 2
+3 4
+M 0 0
+P 1
+R 0 3
+P 0
+D 1
+Q
+```
 
-- for the letter "P" display the values of the matrix.
+Output:
+```
+7 10
+15 22
+37 54
+81 118
+2 2
+```
 
-- for the letter "D" display the dimensions of the matrix from the rows array and the columns array.
+## Implementation notes
 
-- for the letter "C" read the elements to be stored in the matrix, put then in the dynamically allocated "resized" matrix and consider by pointing as the matrix resized being the new matrix.
-
-- for the letter "M" if the multiplication condition of two matrices is met,
-increase the size of the matrix array by 1, allocate space for matrix, take
-into account the size of the resulting matrix and calculate the product.
-
-- for the letter "O" calculate the sum of the elements of each matrix and the
-values are sorted by a bubble sort.
-
-- for the letter "T" put in the dynamically allocated "transposed" matrix the elements and consider by pointing as the matrix transposed being the new matrix.
-
-- for the letter "R" a unit matrix "raised" and a temporary matrix "temp" with
-which is calculated the power of the matrix in a logarithmic complexity are
-used. The matrix "temp" takes the value 0 after each multiplication so that it
-can be reused and the "raised" matrix is placed in the vector as the new matrix.
-
-- for the letter "F" the memory for the indicated matrix is released and the one
-position per matrix, eliminating from the total number of matrices of the vector. 
-
-- for the letter "Q" the total memory is cleared starting with the matrices and ending with the matrix, row and column vectors.
+- Matrices are stored as an `int ***` list, with their dimensions kept in separate `rows` and `columns` arrays.
+- Matrix exponentiation uses exponentiation by squaring.
+- Every allocation is checked and released, including on `F` and `Q`.

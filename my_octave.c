@@ -52,9 +52,6 @@ int main(void)
 			quit(&array, layer, &rows, &columns);
 			return 0;
 
-		case 83: // 'S'
-			break;
-
 		case 10: // '\n'
 			break;
 

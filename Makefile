@@ -10,9 +10,6 @@ TARGETS=my_octave
 build:
 	$(CC) $(CFLAGS) *.c -o my_octave
 
-pack:
-	zip -FSr 323CA_DumitrascuFilipTeodor_Tema2.zip README Makefile *.c *.h
-
 clean:
 	rm -f $(TARGETS)
 
